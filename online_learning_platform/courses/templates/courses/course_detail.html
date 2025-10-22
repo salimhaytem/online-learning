@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ course.title }} - Formation en Ligne{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="p-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ course.title }}</h1>
+            <p class="text-gray-600 mb-4">{{ course.description }}</p>
+            
+            <div class="flex items-center mb-4">
+                <span class="text-xl font-bold text-indigo-600 mr-4">
+                    {% if course.price > 0 %}{{ course.price }}€{% else %}Gratuit{% endif %}
+                </span>
+                <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm">
+                    {{ course.get_difficulty_level_display }}
+                </span>
+            </div>
+
+            {% if user.is_authenticated %}
+                {% if not is_enrolled %}
+                    <a href="{% url 'enroll_course' course.slug %}" 
+                       class="bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition duration-200">
+                        S'inscrire au cours
+                    </a>
+                {% else %}
+                    <span class="bg-green-100 text-green-800 px-6 py-3 rounded-md font-medium">
+                        Vous êtes inscrit à ce cours
+                    </span>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}" 
+                   class="bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition duration-200">
+                    Connectez-vous pour vous inscrire
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

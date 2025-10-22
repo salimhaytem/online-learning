@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tous les cours - Formation en Ligne{% endblock %}
+
+{% block breadcrumb %}
+<div class="bg-gray-100">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+        <nav class="flex" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                <li class="inline-flex items-center">
+                    <a href="{% url 'home' %}" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-indigo-600">
+                        <i class="fas fa-home mr-2"></i>Accueil
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+                        <span class="text-sm font-medium text-gray-500">Cours</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- En-tête de la page -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">Tous les cours</h1>
+        <p class="text-gray-600">Découvrez notre catalogue complet de formations professionnelles</p>
+    </div>
+
+    <!-- Filtres -->
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4" id="filter-form">
+            <!-- Recherche -->
+            <div>
+                <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Rechercher</label>
+                <input 
+                    type="text" 
+                    name="search" 
+                    id="search" 
+                    value="{{ search_query }}"
+                    placeholder="Titre, description, formateur..."
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                >
+            </div>
+
+            <!-- Catégorie -->
+            <div>
+                <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+                <select 
+                    name="category" 
+                    id="category"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                    <option value="">Toutes les catégories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if current_category == category.id|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Niveau -->
+            <div>
+                <label for="difficulty" class="block text-sm font-medium text-gray-700 mb-1">Niveau</label>
+                <select 
+                    name="difficulty" 
+                    id="difficulty"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                >
+                    <option value="">Tous les niveaux</option>
+                    <option value="beginner" {% if current_difficulty == 'beginner' %}selected{% endif %}>Débutant</option>
+                    <option value="intermediate" {% if current_difficulty == 'intermediate' %}selected{% endif %}>Intermédiaire</option>
+                    <option value="advanced" {% if current_difficulty == 'advanced' %}selected{% endif %}>Avancé</option>
+                </select>
+            </div>
+
+            <!-- Bouton de recherche -->
+            <div class="flex items-end">
+                <button 
+                    type="submit"
+                    class="w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition duration-200"
+                >
+                    <i class="fas fa-search mr-2"></i>Filtrer
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Liste des cours -->
+    {% if page_obj %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {% for course in page_obj %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-200 course-card">
+                    <!-- Image du cours -->
+                    <div class="relative">
+                        {% if course.thumbnail %}
+                            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="w-full h-48 object-cover">
+                        {% else %}
+                            <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                                <i class="fas fa-play-circle text-4xl text-gray-400"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Badge de niveau -->
+                        <span class="absolute top-2 right-2 px-2 py-1 text-xs font-semibold rounded-full
+                            {% if course.difficulty_level == 'beginner' %}bg-green-100 text-green-800
+                            {% elif course.difficulty_level == 'intermediate' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ course.get_difficulty_level_display }}
+                        </span>
+                    </div>
+
+                    <!-- Contenu de la carte -->
+                    <div class="p-6">
+                        <div class="mb-2">
+                            <span class="inline-block px-2 py-1 text-xs font-medium bg-indigo-100 text-indigo-800 rounded-full">
+                                {{ course.category.name }}
+                            </span>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                            <a href="{% url 'course_detail' course.slug %}" class="hover:text-indigo-600">
+                                {{ course.title }}
+                            </a>
+                        </h3>
+                        
+                        <p class="text-gray-600 text-sm mb-4">
+                            {{ course.description|truncatewords:20 }}
+                        </p>
+
+                        <!-- Informations du formateur -->
+                        <div class="flex items-center mb-4">
+                            {% if course.instructor.profile_picture %}
+                                <img src="{{ course.instructor.profile_picture.url }}" alt="{{ course.instructor.get_full_name }}" 
+                                     class="w-8 h-8 rounded-full mr-3">
+                            {% else %}
+                                <div class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                                    <i class="fas fa-user text-gray-400 text-sm"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">
+                                    {{ course.instructor.get_full_name|default:course.instructor.username }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Statistiques du cours -->
+                        <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                            <span>
+                                <i class="fas fa-users mr-1"></i>
+                                {{ course.enrolled_students_count }} étudiant{{ course.enrolled_students_count|pluralize }}
+                            </span>
+                            <span>
+                                <i class="fas fa-clock mr-1"></i>
+                                {{ course.duration_hours }}h
+                            </span>
+                        </div>
+
+                        <!-- Prix et action -->
+                        <div class="flex items-center justify-between">
+                            {% if course.price > 0 %}
+                                <span class="text-2xl font-bold text-indigo-600">{{ course.price }}€</span>
+                            {% else %}
+                                <span class="text-2xl font-bold text-green-600">Gratuit</span>
+                            {% endif %}
+                            
+                            <a href="{% url 'course_detail' course.slug %}" 
+                               class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition duration-200">
+                                Voir le cours
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="flex justify-center">
+                <nav class="flex items-center space-x-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Premier
+                        </a>
+                        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Précédent
+                        </a>
+                    {% endif %}
+
+                    <span class="px-3 py-2 text-sm font-medium text-gray-700">
+                        Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Suivant
+                        </a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_difficulty %}&difficulty={{ current_difficulty }}{% endif %}" 
+                           class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            Dernier
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Aucun cours trouvé -->
+        <div class="text-center py-12">
+            <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-medium text-gray-900 mb-2">Aucun cours trouvé</h3>
+            <p class="text-gray-500">Essayez de modifier vos critères de recherche.</p>
+            <a href="{% url 'course_list' %}" 
+               class="mt-4 inline-block bg-indigo-600 text-white px-6 py-2 rounded-md hover:bg-indigo-700 transition duration-200">
+                Voir tous les cours
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-submit des filtres quand on change la sélection
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filter-form');
+        const selectFields = filterForm.querySelectorAll('select');
+        
+        selectFields.forEach(field => {
+            field.addEventListener('change', function() {
+                filterForm.submit();
+            });
+        });
+    });
+</script>
+{% endblock %}

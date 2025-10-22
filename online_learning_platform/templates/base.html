@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Formation en Ligne{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'home' %}" class="text-xl font-bold text-indigo-600">
+                        <i class="fas fa-graduation-cap mr-2"></i>
+                        EduPlatform
+                    </a>
+                    <div class="hidden md:flex ml-10 space-x-8">
+                        <a href="{% url 'course_list' %}" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Cours</a>
+                        <a href="{% url 'instructor_list' %}" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Formateurs</a>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <div class="relative group">
+                            <button class="flex items-center text-gray-700 hover:text-indigo-600">
+                                {% if user.profile_picture %}
+                                    <img src="{{ user.profile_picture.url }}" alt="Profile" class="w-8 h-8 rounded-full mr-2">
+                                {% else %}
+                                    <i class="fas fa-user-circle text-2xl mr-2"></i>
+                                {% endif %}
+                                {{ user.first_name|default:user.username }}
+                                <i class="fas fa-chevron-down ml-1"></i>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 hidden group-hover:block z-50">
+                                <a href="{% url 'dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-tachometer-alt mr-2"></i>Tableau de bord
+                                </a>
+                                <a href="{% url 'profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-user mr-2"></i>Profil
+                                </a>
+                                {% if user.user_type == 'instructor' %}
+                                    <a href="{% url 'instructor_courses' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <i class="fas fa-chalkboard-teacher mr-2"></i>Mes cours
+                                    </a>
+                                    <a href="{% url 'create_course' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <i class="fas fa-plus mr-2"></i>Créer un cours
+                                    </a>
+                                {% endif %}
+                                <hr class="my-1">
+                                <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                    <i class="fas fa-sign-out-alt mr-2"></i>Déconnexion
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium">Connexion</a>
+                        <a href="{% url 'register' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition duration-200">Inscription</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Menu mobile -->
+        <div class="md:hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="{% url 'course_list' %}" class="text-gray-700 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Cours</a>
+                <a href="{% url 'instructor_list' %}" class="text-gray-700 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Formateurs</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="text-gray-700 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Tableau de bord</a>
+                    <a href="{% url 'profile' %}" class="text-gray-700 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Profil</a>
+                    {% if user.user_type == 'instructor' %}
+                        <a href="{% url 'instructor_courses' %}" class="text-gray-700 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Mes cours</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="text-gray-700 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Déconnexion</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="text-gray-700 hover:text-indigo-600 block px-3 py-2 rounded-md text-base font-medium">Connexion</a>
+                    <a href="{% url 'register' %}" class="bg-indigo-600 text-white block px-3 py-2 rounded-md text-base font-medium">Inscription</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages (Version corrigée) -->
+    {% if messages %}
+        <div class="max-w-7xl mx-auto px-4 mt-4">
+            {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    <div class="alert alert-error bg-red-100 border-l-4 border-red-400 text-red-700 px-4 py-3 rounded mb-4 shadow-sm">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-circle mr-2"></i>
+                            <span>{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-red-400 hover:text-red-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% elif message.tags == 'success' %}
+                    <div class="alert alert-success bg-green-100 border-l-4 border-green-400 text-green-700 px-4 py-3 rounded mb-4 shadow-sm">
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            <span>{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-green-400 hover:text-green-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% elif message.tags == 'warning' %}
+                    <div class="alert alert-warning bg-yellow-100 border-l-4 border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4 shadow-sm">
+                        <div class="flex items-center">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            <span>{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-yellow-400 hover:text-yellow-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info bg-blue-100 border-l-4 border-blue-400 text-blue-700 px-4 py-3 rounded mb-4 shadow-sm">
+                        <div class="flex items-center">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <span>{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="ml-auto text-blue-400 hover:text-blue-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Breadcrumb (optionnel) -->
+    {% block breadcrumb %}
+    {% endblock %}
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">
+                        <i class="fas fa-graduation-cap mr-2"></i>
+                        EduPlatform
+                    </h3>
+                    <p class="text-gray-300 mb-4">
+                        Plateforme de formation en ligne professionnelle pour tous. 
+                        Apprenez de nouveaux skills avec nos formateurs experts.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-200">
+                            <i class="fab fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-200">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-200">
+                            <i class="fab fa-linkedin-in text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-200">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Cours</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="{% url 'course_list' %}" class="hover:text-white transition duration-200">Tous les cours</a></li>
+                        <li><a href="{% url 'course_list' %}?difficulty=beginner" class="hover:text-white transition duration-200">Cours débutants</a></li>
+                        <li><a href="{% url 'course_list' %}?difficulty=advanced" class="hover:text-white transition duration-200">Cours avancés</a></li>
+                        <li><a href="{% url 'instructor_list' %}" class="hover:text-white transition duration-200">Nos formateurs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Plateforme</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white transition duration-200">À propos</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">Comment ça marche</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">Devenir formateur</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">Partenariats</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white transition duration-200">Centre d'aide</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">Conditions d'utilisation</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-gray-700 my-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left text-gray-300 mb-4 md:mb-0">
+                    <p>&copy; 2024 EduPlatform. Tous droits réservés.</p>
+                </div>
+                <div class="flex space-x-6 text-gray-300 text-sm">
+                    <a href="#" class="hover:text-white transition duration-200">Politique de confidentialité</a>
+                    <a href="#" class="hover:text-white transition duration-200">Mentions légales</a>
+                    <a href="#" class="hover:text-white transition duration-200">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    <!-- Script pour le menu mobile -->
+    <script>
+        // Toggle mobile menu
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+
+            // Auto-hide messages after 5 seconds
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.style.transition = 'opacity 0.3s ease-out';
+                    alert.style.opacity = '0';
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 300);
+                }, 5000);
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

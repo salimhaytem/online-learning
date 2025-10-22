@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil - Formation en Ligne{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-16">
+        <div class="text-center">
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                Apprenez sans limites
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">
+                Découvrez des milliers de cours en ligne dispensés par des experts. 
+                Développez vos compétences à votre rythme.
+            </p>
+            <div class="space-x-4">
+                <a href="{% url 'course_list' %}" class="bg-white text-indigo-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 inline-block">
+                    Explorer les cours
+                </a>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-indigo-600 inline-block">
+                    Commencer gratuitement
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Pourquoi choisir notre plateforme ?</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">Des fonctionnalités pensées pour votre réussite</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center p-6">
+                <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-play-circle text-2xl text-indigo-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Cours vidéo de qualité</h3>
+                <p class="text-gray-600">Des contenus créés par des experts du domaine</p>
+            </div>
+            
+            <div class="text-center p-6">
+                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-trophy text-2xl text-green-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Certificats reconnus</h3>
+                <p class="text-gray-600">Obtenez des certificats pour valoriser vos compétences</p>
+            </div>
+            
+            <div class="text-center p-6">
+                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-users text-2xl text-purple-600"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">Communauté active</h3>
+                <p class="text-gray-600">Échangez avec d'autres apprenants et formateurs</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Courses Section -->
+<section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Cours populaires</h2>
+            <p class="text-gray-600">Les formations les plus suivies par notre communauté</p>
+        </div>
+        
+        <!-- Ici vous pouvez ajouter une liste des cours populaires -->
+        <div class="text-center">
+            <a href="{% url 'course_list' %}" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 inline-block">
+                Voir tous les cours
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-16 bg-indigo-600 text-white">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-4xl font-bold mb-2">500+</div>
+                <div class="text-indigo-200">Cours disponibles</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold mb-2">10k+</div>
+                <div class="text-indigo-200">Étudiants actifs</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold mb-2">200+</div>
+                <div class="text-indigo-200">Formateurs experts</div>
+            </div>
+            <div>
+                <div class="text-4xl font-bold mb-2">95%</div>
+                <div class="text-indigo-200">Taux de satisfaction</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

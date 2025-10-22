@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes cours - Formation en Ligne{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Mes cours</h1>
+        <a href="{% url 'create_course' %}" 
+           class="bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition duration-200">
+            <i class="fas fa-plus mr-2"></i>Créer un nouveau cours
+        </a>
+    </div>
+
+    {% if courses %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for course in courses %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <div class="p-6">
+                        <h3 class="text-lg font-semibold mb-2">{{ course.title }}</h3>
+                        <p class="text-gray-600 text-sm mb-4">{{ course.description|truncatewords:15 }}</p>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-500">
+                                {{ course.enrolled_students_count }} étudiant{{ course.enrolled_students_count|pluralize }}
+                            </span>
+                            <a href="{% url 'course_detail' course.slug %}" 
+                               class="text-indigo-600 hover:text-indigo-800">
+                                Voir le cours
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <i class="fas fa-chalkboard-teacher text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-medium text-gray-900 mb-2">Aucun cours créé</h3>
+            <p class="text-gray-500 mb-4">Commencez par créer votre premier cours.</p>
+            <a href="{% url 'create_course' %}" 
+               class="bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition duration-200">
+                Créer un cours
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
